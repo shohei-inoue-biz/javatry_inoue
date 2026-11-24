@@ -15,6 +15,8 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
+import java.time.LocalTime;
+
 /**
  * @author jflute
  */
@@ -40,31 +42,41 @@ public abstract class Ticket {
     // ===================================================================================
     //                                                                             In Park
     //                                                                             =======
-    /**
-     * Do in-park as daytime (default: isNight = false).
-     */
-    public void doInPark() {
-        doInPark(false);
-    }
 
-    // TODO inoue isNightがチケット種別なのか？今の時間帯なのか？ by jflute (2026/11/10)
+    // TODO done inoue isNightがチケット種別なのか？今の時間帯なのか？ by jflute (2026/11/10)
     // javadoc or 変数名で表現してみましょう。
-    // TODO inoue 今夜かどうか？ってのは、呼び出す人が決めることではない。 by jflute (2026/11/10)
+    // TODO done inoue 今夜かどうか？ってのは、呼び出す人が決めることではない。 by jflute (2026/11/10)
     // (何時から夜なのか？このチケットの夜という定義は提供側が決める)
     // 少なくとも確認する受付の人が夜かどうかを確認するので、
     // 引数ではなく、doInPark()の中で導出してみましょう。
+    // そしたらディズニーのナイトパスの時間を見てみよう
+    // うわアフターパスだし、平日、休日で変わるじゃん
+    // 一旦パターンわけなしで17時決めにしよ
+    // 一旦定数で記述して後でリファクタする
+    // こうすると時刻基準になるからテスト変えなきゃ
+
     /**
-     * Do in-park specifying whether it is night or daytime.
-     * @param isNight Whether it is nighttime in-park or not.
+     * Do in-park with this ticket.
+     * @throws IllegalStateException When the ticket is already used up or cannot be used at this time.
      */
-    public void doInPark(boolean isNight) {
+    public void doInPark() {
         if (isAlreadyIn()) {
             throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
         }
-        // チケット固有の条件（夜限定など）をサブクラスで判定
+
+        boolean isNight = isCurrentTimeNight();
         assertSpecialCondition(isNight);
 
         usedDays++;
+    }
+
+    /**
+     * Determine whether the current time is nighttime (e.g., 17:00 or later).
+     * @return true if current time is nighttime, false otherwise.
+     */
+    protected boolean isCurrentTimeNight() {
+        int currentHour = LocalTime.now().getHour();
+        return currentHour >= 17;
     }
 
     // #1on1: いいね、テンプレートメソッドパターンGood (2026/11/10)

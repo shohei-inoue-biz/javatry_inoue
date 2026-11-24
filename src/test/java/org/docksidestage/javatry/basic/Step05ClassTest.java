@@ -15,6 +15,7 @@
  */
 package org.docksidestage.javatry.basic;
 
+import org.docksidestage.bizfw.basic.buyticket.NightOnlyTicket;
 import org.docksidestage.bizfw.basic.buyticket.Ticket;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketShortMoneyException;
@@ -325,28 +326,41 @@ public class Step05ClassTest extends PlainTestCase {
         TicketBooth booth = new TicketBooth();
         int handedMoney = 10000;
         TicketBuyResult buyResult = booth.buyNightOnlyTwoDayPassport(handedMoney);
-        Ticket nightTicket = buyResult.getTicket();
+        Ticket boughtTicket = buyResult.getTicket();
         int change = buyResult.getChange();
+        log(boughtTicket.getDisplayPrice() + change); // 10000
 
-        log(nightTicket.getDisplayPrice() + change);
-
-        // 昼間（通常の doInPark()）に入園しようとしたら例外になること
+        // 昼間に入園しようとしたら例外になること
+        Ticket daytimeNightTicket = new NightOnlyTicket(7400, 2) {
+            @Override
+            protected boolean isCurrentTimeNight() {
+                return false;
+            }
+        };
         assertException(IllegalStateException.class, () -> {
-            nightTicket.doInPark();
+            daytimeNightTicket.doInPark(); // 昼間なので例外になる
         });
 
+        // 夜間の入園と2日分の消化を確認する
+        Ticket nighttimeNightTicket = new NightOnlyTicket(7400, 2) {
+            @Override
+            protected boolean isCurrentTimeNight() {
+                return true; // 夜間として振る舞わせる
+            }
+        };
+
         // 1回目
-        log("before 1st: isAlreadyIn=" + nightTicket.isAlreadyIn()); // false
-        nightTicket.doInPark(true);
-        log("after 1st: isAlreadyIn=" + nightTicket.isAlreadyIn()); // false（残り1日）
+        log("before 1st: isAlreadyIn=" + nighttimeNightTicket.isAlreadyIn()); // false
+        nighttimeNightTicket.doInPark();
+        log("after 1st: isAlreadyIn=" + nighttimeNightTicket.isAlreadyIn()); // false（残り1日）
 
         // 2回目
-        nightTicket.doInPark(true);
-        log("after 2nd: isAlreadyIn=" + nightTicket.isAlreadyIn()); // true（2日分消化）
+        nighttimeNightTicket.doInPark();
+        log("after 2nd: isAlreadyIn=" + nighttimeNightTicket.isAlreadyIn()); // true（2日分消化）
 
         // 3回目（例外が発生することを確認）
         assertException(IllegalStateException.class, () -> {
-            nightTicket.doInPark(true);
+            nighttimeNightTicket.doInPark();
         });
     }
     // 詰まると言われていたのはこれね

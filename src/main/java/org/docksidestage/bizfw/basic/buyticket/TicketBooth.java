@@ -18,7 +18,7 @@ package org.docksidestage.bizfw.basic.buyticket;
 // #1on1: ライセンスヘッダーに企業名を入れる話 (2026/11/10)
 // コードを盗まれた時に、もしかしたら証拠になる可能性。
 
-// TODO inoue authorを追加をお願いします(OSS的な文化として) by jflute (2026/11/10)
+// TODO done inoue authorを追加をお願いします(OSS的な文化として) by jflute (2026/11/10)
 // authorの些細なコンセプト、職人がたき的な発想ではあるけど。
 // 他のクラスでもあったらauthor見直してみてください。
 //
@@ -27,6 +27,7 @@ package org.docksidestage.bizfw.basic.buyticket;
 // コードファイル上に情報残ってることの意義。
 /**
  * @author jflute
+ * @author shoehi-inoue-biz
  */
 public class TicketBooth {
 
