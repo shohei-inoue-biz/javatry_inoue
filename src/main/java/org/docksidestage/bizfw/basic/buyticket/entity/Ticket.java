@@ -13,30 +13,34 @@
  * either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-package org.docksidestage.bizfw.basic.buyticket;
+package org.docksidestage.bizfw.basic.buyticket.entity;
 
 import java.time.LocalTime;
+
+import org.docksidestage.bizfw.basic.buyticket.vo.TicketType;
 
 /**
  * @author jflute
  */
-public abstract class Ticket {
+public class Ticket {
 
     // ===================================================================================
     //                                                                           Attribute
     //                                                                           =========
     // done inoue countOfDays, 相対的にはほぼ問題ないけど、単体で見ると、max or 残り日数なのかが曖昧になる by jflute (2026/10/22)
     // 有効日数だからvalidDaysが自然かな
-    private final int displayPrice; // written on ticket, park guest can watch this
-    private final int validDays; // available days for park guest, e.g. 1 or 2
+    private final TicketType ticketType;
     private int usedDays; // used days, unavailable when reaching validDays
 
     // ===================================================================================
     //                                                                         Constructor
     //                                                                         ===========
-    public Ticket(int displayPrice, int validDays) {
-        this.displayPrice = displayPrice;
-        this.validDays = validDays;
+    /**
+     * Construct a new unused ticket of the specified type.
+     * @param ticketType The ticket type defining price, valid days, and entry conditions. (NotNull)
+     */
+    public Ticket(TicketType ticketType) {
+        this.ticketType = ticketType;
     }
 
     // ===================================================================================
@@ -58,54 +62,64 @@ public abstract class Ticket {
     /**
      * Do in-park with this ticket.
      * @throws IllegalStateException When the ticket is already used up or cannot be used at this time.
-     */
+     * */
     public void doInPark() {
         if (isAlreadyIn()) {
-            throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
+            throw new IllegalStateException("Already in park by this ticket: ticketType=" + ticketType);
         }
-
-        boolean isNight = isCurrentTimeNight();
-        assertSpecialCondition(isNight);
+        LocalTime currentTime = getCurrentTime();
+        ticketType.assertInParkCondition(currentTime);
 
         usedDays++;
     }
 
     /**
-     * Determine whether the current time is nighttime (e.g., 17:00 or later).
-     * @return true if current time is nighttime, false otherwise.
+     * Get the current time used to evaluate time-based entry restrictions.
+     * Subclasses or anonymous test instances may override this method to simulate specific times of day.
+     * @return The current local time. (NotNull)
      */
-    protected boolean isCurrentTimeNight() {
-        int currentHour = LocalTime.now().getHour();
-        return currentHour >= 17;
+    protected LocalTime getCurrentTime() {
+        return LocalTime.now();
     }
 
     // #1on1: いいね、テンプレートメソッドパターンGood (2026/11/10)
     // SpecialConditionという表現が良い、他にも色々な制約が付けられる。
-    /**
-     * Assert special in-park condition specific to the ticket (implemented by subclass).
-     * @param isNight Whether it is nightTime in-park or not.
-     * @throws IllegalStateException When the condition is not satisfied.
-     */
-    protected abstract void assertSpecialCondition(boolean isNight);
 
     // ===================================================================================
     //                                                                            Accessor
     //                                                                            ========
-    public int getDisplayPrice() {
-        return displayPrice;
+    /**
+     * Get the type of this ticket.
+     * @return The ticket type. (NotNull)
+     */
+    public TicketType getTicketType() {
+        return ticketType;
     }
 
+    /**
+     * Get the display price printed on this ticket.
+     * @return The ticket price in yen (e.g. 7400, 13200).
+     */
+    public int getDisplayPrice() {
+        return ticketType.getDisplayPrice();
+    }
+
+    /**
+     * Get the total number of days this ticket is valid for.
+     * @return The maximum number of usable days (e.g. 1, 2, 4).
+     */
     public int getValidDays() {
-        return validDays;
+        return ticketType.getValidDays();
     }
 
     // #1on1: いいね、互換性のキープもしっかりできてる (2026/10/22)
     // 元々の alreadyIn の解釈と一致している。(元コードの変数のコメントに書いてあった)
+    /**
+     * Determine whether all valid days of this ticket have been used up. <br>
+     * Remains {@code false} until the final day is consumed via {@link #doInPark()}.
+     * @return {@code true} if no valid days remain, {@code false} otherwise.
+     */
     public boolean isAlreadyIn() {
-        return usedDays >= validDays; // 規定の日数を使い切っていたら true
-    }
-
-    public boolean isTwoDay() {
-        return validDays == 2;
+        return usedDays >= getValidDays();
     }
 }

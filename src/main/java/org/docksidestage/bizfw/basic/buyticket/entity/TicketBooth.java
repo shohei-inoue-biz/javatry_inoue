@@ -13,7 +13,7 @@
  * either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-package org.docksidestage.bizfw.basic.buyticket;
+package org.docksidestage.bizfw.basic.buyticket.entity;
 
 // #1on1: ライセンスヘッダーに企業名を入れる話 (2026/11/10)
 // コードを盗まれた時に、もしかしたら証拠になる可能性。
@@ -25,9 +25,15 @@ package org.docksidestage.bizfw.basic.buyticket;
 // git履歴つどつど確認するわけじゃない。
 // gitの外に持ち出されたときの話も。
 // コードファイル上に情報残ってることの意義。
+
+import org.docksidestage.bizfw.basic.buyticket.vo.TicketBuyResult;
+import org.docksidestage.bizfw.basic.buyticket.exception.TicketShortMoneyException;
+import org.docksidestage.bizfw.basic.buyticket.exception.TicketSoldOutException;
+import org.docksidestage.bizfw.basic.buyticket.vo.TicketType;
+
 /**
  * @author jflute
- * @author shoehi-inoue-biz
+ * @author shohei-inoue-biz
  */
 public class TicketBooth {
 
@@ -35,10 +41,6 @@ public class TicketBooth {
     //                                                                          Definition
     //                                                                          ==========
     private static final int MAX_QUANTITY = 10;
-    private static final int ONE_DAY_PRICE = 7400; // when 2019/06/15
-    private static final int TWO_DAY_PRICE = 13200;
-    private static final int FOUR_DAY_PRICE = 22400;
-    private static final int NIGHT_ONLY_TWO_DAY_PRICE = 7400;
 
     // ===================================================================================
     //                                                                           Attribute
@@ -63,34 +65,10 @@ public class TicketBooth {
     // * @throws TicketSoldOutException ブース内のチケットが売り切れだったら
     // * @throws TicketShortMoneyException 買うのに金額が足りなかったら
     // */
-    /**
-     * Buy one-day passport, method for park guest.
-     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
-     * @return The ticket of one-day passport. (NotNull)
-     * @throws TicketSoldOutException When ticket in booth is sold out.
-     * @throws TicketShortMoneyException When the specified money is short for purchase.
-     */
-    public Ticket buyOneDayPassport(Integer handedMoney) {
-        // #1on1: 厳密にはOneDayとしてchangeやresultは要らないが、コスト掛からない処理なので... (2026/10/22)
-        // resultで受け取って必要なものだけ取り出して方式でGood。
-        // (changeやresultのコスト次第)
-        TicketBuyResult result = doBuyPassport(handedMoney, ONE_DAY_PRICE, 1);
-        return result.getTicket();
-    }
 
     // done twoDayにもJavaDocコメントをお願いします (日本語でOK) by jflute (2026/10/06)
     // こんな感じで良いですか？ ↓
     // #1on1: Good, publicメソッドは特にコメントの費用対効果が高い (2026/10/22)
-    /**
-     * Buy two-day passport, method for park guest.
-     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
-     * @return The result of ticket purchase with change. (NotNull)
-     * @throws TicketSoldOutException When ticket in booth is sold out.
-     * @throws TicketShortMoneyException When the specified money is short for purchase.
-     */
-    public TicketBuyResult buyTwoDayPassport(Integer handedMoney) {
-        return doBuyPassport(handedMoney, TWO_DAY_PRICE, 2);
-    }
 
     //　private void validatePurchase(Integer handedMoney, Integer dayPrice) {
     // #1on1: $checkが納得いかない (2026/10/06)
@@ -115,46 +93,13 @@ public class TicketBooth {
     // #1on1: $他の人たちってjavatryってどういう風に進めてるのかな？ (2026/10/06)
     // step1,2,3,4は基礎、個性は5から。
 
-    /**
-     * Buy four-day passport, method for park guest.
-     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
-     * @return The result of ticket purchase with change. (NotNull)
-     * @throws TicketSoldOutException When ticket in booth is sold out.
-     * @throws TicketShortMoneyException When the specified money is short for purchase.
-     */
-    public TicketBuyResult buyFourDayPassport(Integer handedMoney) {
-        return doBuyPassport(handedMoney, FOUR_DAY_PRICE, 4);
-    }
-
-    /**
-     * Buy night-only two-day passport, method for park guest.
-     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
-     * @return The result of ticket purchase with change. (NotNull)
-     * @throws TicketSoldOutException When ticket in booth is sold out.
-     * @throws TicketShortMoneyException When the specified money is short for purchase.
-     */
-    public TicketBuyResult buyNightOnlyTwoDayPassport(Integer handedMoney) {
-        return doBuyPassport(handedMoney, NIGHT_ONLY_TWO_DAY_PRICE, new NightOnlyTicket(NIGHT_ONLY_TWO_DAY_PRICE, 2));
-    }
-
-    private TicketBuyResult doBuyPassport(Integer handedMoney, int dayPrice, int validDays) {
-        return doBuyPassport(handedMoney, dayPrice, new AllDayTicket(dayPrice, validDays));
-    }
-
-    private TicketBuyResult doBuyPassport(Integer handedMoney, int dayPrice, Ticket ticket) {
-        assertHandedMoneyEnough(handedMoney, dayPrice);
-        assertTicketAvailable();
-
-        processSales(dayPrice);
-
-        int change = handedMoney - dayPrice;
-        return new TicketBuyResult(ticket, change);
-    }
-
     // #1on1: 売上関連の処理がまとまってるのGood (2026/10/22)
     // 行数関係なく業務のまとまりでメソッド化して切り出すの好きです。
     // メソッドがコメントの代わりにもなる。
-    private void processSales(int dayPrice) {
+    public void recordSale(int dayPrice) {
+        if (quantity <= 0) {
+            throw new TicketSoldOutException("Sold out");
+        }
         addSalesProceeds(dayPrice);
         --quantity;
     }
@@ -167,49 +112,21 @@ public class TicketBooth {
         }
     }
 
-    private void assertTicketAvailable() {
-        if (quantity <= 0) {
-            throw new TicketSoldOutException("Sold out");
-        }
-    }
-
-    private void assertHandedMoneyEnough(Integer handedMoney, Integer dayPrice) {
-        if (handedMoney == null) {
-            throw new IllegalArgumentException("handedMoney is required");
-        }
-        if (handedMoney < dayPrice) {
-            throw new TicketShortMoneyException("Short money: " + handedMoney);
-        }
-    }
-
-    // ===================================================================================
-    //                                                                           Exception
-    //                                                                            ========
-    public static class TicketSoldOutException extends RuntimeException {
-
-        private static final long serialVersionUID = 1L;
-
-        public TicketSoldOutException(String msg) {
-            super(msg);
-        }
-    }
-
-    public static class TicketShortMoneyException extends RuntimeException {
-
-        private static final long serialVersionUID = 1L;
-
-        public TicketShortMoneyException(String msg) {
-            super(msg);
-        }
-    }
-
     // ===================================================================================
     //                                                                            Accessor
     //                                                                            ========
+    /**
+     * Get the remaining quantity of tickets in this booth.
+     * @return The remaining ticket quantity (0 or more).
+     */
     public int getQuantity() {
         return quantity;
     }
 
+    /**
+     * Get the total sales proceeds in this booth.
+     * @return The sales proceeds in yen, or {@code null} if no tickets have been sold yet.
+     */
     public Integer getSalesProceeds() {
         return salesProceeds;
     }

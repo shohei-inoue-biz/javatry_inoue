@@ -1,0 +1,99 @@
+/*
+ * Copyright 2019-2025 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ * either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+package org.docksidestage.bizfw.basic.buyticket.vo;
+
+import java.time.LocalTime;
+
+/**
+ * Ticket type definition.
+ * @author shohei-inoue-biz
+ */
+public enum TicketType {
+
+    // ===================================================================================
+    //                                                                          Definition
+    //                                                                          ==========
+    /** One-day passport available all day (price: 7400 yen, valid days: 1). */
+    ONE_DAY(7400, 1, LocalTime.MIN),
+
+    /** Two-day passport available all day (price: 13200 yen, valid days: 2). */
+    TWO_DAY(13200, 2, LocalTime.MIN),
+
+    /** Four-day passport available all day (price: 22400 yen, valid days: 4). */
+    FOUR_DAY(22400, 4, LocalTime.MIN),
+
+    /** Night-only two-day passport available from 17:00 (price: 7400 yen, valid days: 2). */
+    NIGHT_ONLY_TWO_DAY(7400, 2, LocalTime.of(17, 0));
+
+    // ===================================================================================
+    //                                                                           Attribute
+    //                                                                           =========
+    private final int displayPrice;
+    private final int validDays;
+    private final LocalTime availableFrom;
+
+    // ===================================================================================
+    //                                                                         Constructor
+    //                                                                         ===========
+
+    TicketType(int displayPrice, int validDays, LocalTime availableFrom) {
+        this.displayPrice = displayPrice;
+        this.validDays = validDays;
+        this.availableFrom = availableFrom;
+    }
+
+    // ===================================================================================
+    //                                                                           Condition
+    //                                                                           =========
+    /**
+     * Assert in-park condition specific to the ticket type.
+     * @param currentTime The current time when entering the park. (NotNull)
+     * @throws IllegalStateException When the current time is before available time.
+     */
+    public void assertInParkCondition(LocalTime currentTime) {
+        if (currentTime.isBefore(availableFrom)) {
+            throw new IllegalStateException(
+                    "Cannot in-park before available time: ticketType=" + this + ", availableFrom=" + availableFrom + ", currentTime=" + currentTime);
+        }
+    }
+
+    // ===================================================================================
+    //                                                                            Accessor
+    //                                                                            ========
+    /**
+     * Get the display price of this ticket type.
+     * @return The display price in yen.
+     */
+    public int getDisplayPrice() {
+        return displayPrice;
+    }
+
+    /**
+     * Get the number of valid days for this ticket type.
+     * @return The valid days (1 or more).
+     */
+    public int getValidDays() {
+        return validDays;
+    }
+
+    /**
+     * Get the earliest time of day when park entry is allowed.
+     * @return The available start time. (NotNull)
+     */
+    public LocalTime getAvailableFrom() {
+        return availableFrom;
+    }
+}

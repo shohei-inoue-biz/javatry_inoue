@@ -1,4 +1,6 @@
-package org.docksidestage.bizfw.basic.buyticket;
+package org.docksidestage.bizfw.basic.buyticket.vo;
+
+import org.docksidestage.bizfw.basic.buyticket.entity.Ticket;
 
 /**
  * @author shohei-inoue-biz
