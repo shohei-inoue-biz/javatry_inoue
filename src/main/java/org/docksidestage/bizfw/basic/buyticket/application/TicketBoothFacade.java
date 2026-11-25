@@ -21,6 +21,9 @@ import org.docksidestage.bizfw.basic.buyticket.service.TicketBoothDomainService;
 import org.docksidestage.bizfw.basic.buyticket.vo.TicketBuyResult;
 import org.docksidestage.bizfw.basic.buyticket.vo.TicketType;
 
+// #1on1: application service に近い？ (2026/11/25)
+// $Facadeって名前にしたくなかったけど...
+// まあ、Facadeも悪くない。よく使う言葉ではあるし、今webの世界と限ったわけじゃないし。
 /**
  * Facade providing convenient passport purchase methods for each ticket type.
  * @author shohei-inoue-biz
@@ -34,6 +37,8 @@ public class TicketBoothFacade {
         this.ticketBooth = new TicketBooth();
         this.boothDomainService = new TicketBoothDomainService();
     }
+
+    // TODO inoue Facadeこそpublicメソッドにコメントが欲しい by jflute (2026/11/25)
 
     public Ticket buyOneDayPassport(Integer handedMoney) {
         return boothDomainService.buyPassport(ticketBooth, handedMoney, TicketType.ONE_DAY).getTicket();

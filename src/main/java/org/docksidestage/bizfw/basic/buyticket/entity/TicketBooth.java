@@ -15,21 +15,7 @@
  */
 package org.docksidestage.bizfw.basic.buyticket.entity;
 
-// #1on1: ライセンスヘッダーに企業名を入れる話 (2026/11/10)
-// コードを盗まれた時に、もしかしたら証拠になる可能性。
-
-// TODO done inoue authorを追加をお願いします(OSS的な文化として) by jflute (2026/11/10)
-// authorの些細なコンセプト、職人がたき的な発想ではあるけど。
-// 他のクラスでもあったらauthor見直してみてください。
-//
-// git履歴つどつど確認するわけじゃない。
-// gitの外に持ち出されたときの話も。
-// コードファイル上に情報残ってることの意義。
-
-import org.docksidestage.bizfw.basic.buyticket.vo.TicketBuyResult;
-import org.docksidestage.bizfw.basic.buyticket.exception.TicketShortMoneyException;
 import org.docksidestage.bizfw.basic.buyticket.exception.TicketSoldOutException;
-import org.docksidestage.bizfw.basic.buyticket.vo.TicketType;
 
 /**
  * @author jflute
@@ -96,6 +82,14 @@ public class TicketBooth {
     // #1on1: 売上関連の処理がまとまってるのGood (2026/10/22)
     // 行数関係なく業務のまとまりでメソッド化して切り出すの好きです。
     // メソッドがコメントの代わりにもなる。
+    // #1on1: recordSale()で在庫減らしも入れるか？ (2026/11/25)
+    // $分けたかったかも？Repositoryのイメージではある
+    // 「売上更新」と「在庫減らし」の二つの業務。
+    // Repositoryイメージとして、まあ二つのメソッドに分けるで良いかも。
+    // DomainServiceっぽいリポジトリ話。Repositoryが代わりになっちゃうケースもあるかも。
+    //
+    // 一方で、TicketBoothはentityなので、やはり二つの業務の合わせた名前のメソッドでいいかも。
+    // recordSale()よりも逆にprocessSale()みたいに曖昧にしちゃったほうが誤解が少ないかも。
     public void recordSale(int dayPrice) {
         if (quantity <= 0) {
             throw new TicketSoldOutException("Sold out");

@@ -17,6 +17,8 @@ package org.docksidestage.bizfw.basic.buyticket.vo;
 
 import java.time.LocalTime;
 
+// #1on1: enumはインスタンスの存在そのものが識別子になっている (2026/11/25)
+// (つまり、インスタンスのアドレスが識別子になっている)
 /**
  * Ticket type definition.
  * @author shohei-inoue-biz
@@ -26,6 +28,8 @@ public enum TicketType {
     // ===================================================================================
     //                                                                          Definition
     //                                                                          ==========
+    // TODO inoue MINの意味が、no check (空振り) を表現するってのをコメント欲しい by jflute (2026/11/25)
+    // (もしくは、ちゃんとallDayの開始時間の定義もするとか)
     /** One-day passport available all day (price: 7400 yen, valid days: 1). */
     ONE_DAY(7400, 1, LocalTime.MIN),
 
@@ -48,7 +52,6 @@ public enum TicketType {
     // ===================================================================================
     //                                                                         Constructor
     //                                                                         ===========
-
     TicketType(int displayPrice, int validDays, LocalTime availableFrom) {
         this.displayPrice = displayPrice;
         this.validDays = validDays;
@@ -65,8 +68,8 @@ public enum TicketType {
      */
     public void assertInParkCondition(LocalTime currentTime) {
         if (currentTime.isBefore(availableFrom)) {
-            throw new IllegalStateException(
-                    "Cannot in-park before available time: ticketType=" + this + ", availableFrom=" + availableFrom + ", currentTime=" + currentTime);
+            throw new IllegalStateException("Cannot in-park before available time: ticketType=" + this + ", availableFrom=" + availableFrom
+                    + ", currentTime=" + currentTime);
         }
     }
 
@@ -81,6 +84,7 @@ public enum TicketType {
         return displayPrice;
     }
 
+    // #1on1: いいね、int の有効範囲をJavaDocに書いてる (1 or more) の好き (2026/11/25)
     /**
      * Get the number of valid days for this ticket type.
      * @return The valid days (1 or more).

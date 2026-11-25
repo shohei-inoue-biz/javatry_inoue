@@ -12,6 +12,10 @@ import org.docksidestage.bizfw.basic.buyticket.vo.TicketType;
  */
 public class TicketBoothDomainService {
 
+    // #1on1: $DomainServiceでbuyが気持ち悪い (2026/11/25)
+    // まあ悪くない、こういうパターンもあるけど...
+    // e.g. processBuyingPassport, executeBuyingPassport
+    // とか内部の部品的な処理だよって名前を付けることはあるかも。
     /**
      * Purchase a passport from the specified ticket booth.
      * @param booth The ticket booth to purchase from. (NotNull)

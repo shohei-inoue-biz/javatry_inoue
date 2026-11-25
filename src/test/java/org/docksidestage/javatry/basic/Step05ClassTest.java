@@ -18,10 +18,10 @@ package org.docksidestage.javatry.basic;
 import java.time.LocalTime;
 
 import org.docksidestage.bizfw.basic.buyticket.application.TicketBoothFacade;
+import org.docksidestage.bizfw.basic.buyticket.entity.Ticket;
 import org.docksidestage.bizfw.basic.buyticket.entity.TicketBooth;
 import org.docksidestage.bizfw.basic.buyticket.exception.TicketException;
 import org.docksidestage.bizfw.basic.buyticket.exception.TicketShortMoneyException;
-import org.docksidestage.bizfw.basic.buyticket.entity.Ticket;
 import org.docksidestage.bizfw.basic.buyticket.exception.TicketSoldOutException;
 import org.docksidestage.bizfw.basic.buyticket.service.TicketBoothDomainService;
 import org.docksidestage.bizfw.basic.buyticket.vo.TicketBuyResult;
@@ -252,7 +252,7 @@ public class Step05ClassTest extends PlainTestCase {
 
     // uncomment when you implement this exercise
     private void showTicketIfNeeds(Ticket ticket) {
-        // TODO done inoue allDayのTwoDayのみを指すのか？日数が2のものを指すのか？ by jflute (2026/11/10)
+        // done inoue allDayのTwoDayのみを指すのか？日数が2のものを指すのか？ by jflute (2026/11/10)
         // NightOnlyが出てきたときに違うtwoDayが登場してしまった。
         // シンプルな仕様の時代は良かった判定が、仕様追加で曖昧になる。
         // javatry的には「(既存の)allDayのTwoDayのみ」を指すようにしてみましょう。
@@ -278,6 +278,19 @@ public class Step05ClassTest extends PlainTestCase {
      */
     public void test_class_moreFix_wonder_four() {
         // your confirmation code here
+        // #1on1: $Facadeをnewして使うってのが少し違和感 (2026/11/25)
+        // 全然、Facadeを前面に押し出して利用させるってはあるので悪くはない。
+        // (Facadeを使ってね、っていうのを意識させる考え方であれば)
+        // 一方で、Facadeの存在を意識させたくないという考え方も。
+        // $自分はそう
+        // interfaceのIつけるつけない話と通じるかも？
+        // 代理人を使って呼び出していることを意識させるかさせないか？
+        // させないのであれば、TicketBoothがFacadeの役割になって、
+        // entityのTicketBoothは例えばTicketBoothSaleみたいな別独立entityに。
+        //
+        // 仕組みの変更への耐性は、呼び出しに仕組みを意識させないほうが強いというのはある。
+        // (実務だとDIコンテナとか使ってnewは隠蔽すること前提で)
+        //
         TicketBoothFacade booth = new TicketBoothFacade();
         TicketBuyResult buyResult = booth.buyFourDayPassport(30000);
         Ticket fourDayPassport = buyResult.getTicket();
@@ -384,7 +397,7 @@ public class Step05ClassTest extends PlainTestCase {
 
     // #1on1: "定数たちの責務ってboothで持つのか？" ここ非常に良い着眼点。 (2026/11/10)
     // これが、"if文で正確に判定してみましょう" のエクササイズとつながる。
-    // TODO done inoue 定数たちの責務についてさらに工夫してみましょう by jflute (2026/11/10)
+    // done inoue 定数たちの責務についてさらに工夫してみましょう by jflute (2026/11/10)
     // doInPark無くしたのもあるけどわざわざ継承する必要なくない？
     // チケット種別作成して金額と利用可能日数と入園時間守ってあげれば良い
     // チケットはチケットの実態としてのドメインを持たせて、チケット種別は種類としてのドメインを持たせる
@@ -471,6 +484,7 @@ public class Step05ClassTest extends PlainTestCase {
         // your confirmation code here
     }
 
+    // TODO jflute 次回の課題ここから (2026/11/25)
     // ===================================================================================
     //                                                                         Devil Stage
     //                                                                         ===========

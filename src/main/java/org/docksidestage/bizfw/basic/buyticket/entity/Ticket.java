@@ -19,6 +19,7 @@ import java.time.LocalTime;
 
 import org.docksidestage.bizfw.basic.buyticket.vo.TicketType;
 
+// TODO inoue javadoc, author追加お願い by jflute (2026/11/25)
 /**
  * @author jflute
  */
@@ -47,9 +48,9 @@ public class Ticket {
     //                                                                             In Park
     //                                                                             =======
 
-    // TODO done inoue isNightがチケット種別なのか？今の時間帯なのか？ by jflute (2026/11/10)
+    // done inoue isNightがチケット種別なのか？今の時間帯なのか？ by jflute (2026/11/10)
     // javadoc or 変数名で表現してみましょう。
-    // TODO done inoue 今夜かどうか？ってのは、呼び出す人が決めることではない。 by jflute (2026/11/10)
+    // done inoue 今夜かどうか？ってのは、呼び出す人が決めることではない。 by jflute (2026/11/10)
     // (何時から夜なのか？このチケットの夜という定義は提供側が決める)
     // 少なくとも確認する受付の人が夜かどうかを確認するので、
     // 引数ではなく、doInPark()の中で導出してみましょう。
@@ -73,6 +74,8 @@ public class Ticket {
         usedDays++;
     }
 
+    // #1on1: いいね。現在日時の差し替え (2026/11/25)
+    // LastaFluteのTimeManagerの話。UnitTestでの差し替え。
     /**
      * Get the current time used to evaluate time-based entry restrictions.
      * Subclasses or anonymous test instances may override this method to simulate specific times of day.
@@ -84,6 +87,10 @@ public class Ticket {
 
     // #1on1: いいね、テンプレートメソッドパターンGood (2026/11/10)
     // SpecialConditionという表現が良い、他にも色々な制約が付けられる。
+    // #1on1: 後日談: もうテンプレートメソッドパターンいなくなった(^^ (2026/11/25)
+    // もっと良いクラス分けのやり方ができたということで。
+    // チケットの種別を継承で表現するのではなく、enumで表現するで問題なかった。
+    // (チケットの種別による違いの複雑度に依る、今はenumで十分)
 
     // ===================================================================================
     //                                                                            Accessor
