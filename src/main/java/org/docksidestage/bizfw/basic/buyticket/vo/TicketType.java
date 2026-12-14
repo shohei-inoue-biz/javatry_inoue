@@ -30,14 +30,15 @@ public enum TicketType {
     //                                                                          ==========
     // TODO inoue MINの意味が、no check (空振り) を表現するってのをコメント欲しい by jflute (2026/11/25)
     // (もしくは、ちゃんとallDayの開始時間の定義もするとか)
-    /** One-day passport available all day (price: 7400 yen, valid days: 1). */
-    ONE_DAY(7400, 1, LocalTime.MIN),
+    // alldayの開始時間を定義することにした。（9:00開場）
+    /** One-day passport available from 9:00 (price: 7400 yen, valid days: 1). */
+    ONE_DAY(7400, 1, LocalTime.of(9, 0)),
 
-    /** Two-day passport available all day (price: 13200 yen, valid days: 2). */
-    TWO_DAY(13200, 2, LocalTime.MIN),
+    /** Two-day passport available from 9:00 (price: 13200 yen, valid days: 2). */
+    TWO_DAY(13200, 2, LocalTime.of(9, 0)),
 
-    /** Four-day passport available all day (price: 22400 yen, valid days: 4). */
-    FOUR_DAY(22400, 4, LocalTime.MIN),
+    /** Four-day passport available from 9:00 (price: 22400 yen, valid days: 4). */
+    FOUR_DAY(22400, 4, LocalTime.of(9, 0)),
 
     /** Night-only two-day passport available from 17:00 (price: 7400 yen, valid days: 2). */
     NIGHT_ONLY_TWO_DAY(7400, 2, LocalTime.of(17, 0));

@@ -15,7 +15,11 @@
  */
 package org.docksidestage.bizfw.basic.buyticket.entity;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 import org.docksidestage.bizfw.basic.buyticket.exception.TicketSoldOutException;
+import org.docksidestage.bizfw.basic.buyticket.vo.TicketType;
 
 /**
  * @author jflute
@@ -26,18 +30,21 @@ public class TicketBooth {
     // ===================================================================================
     //                                                                          Definition
     //                                                                          ==========
-    private static final int MAX_QUANTITY = 10;
+    private static final int DEFAULT_QUANTITY = 10;
 
     // ===================================================================================
     //                                                                           Attribute
     //                                                                           =========
-    private int quantity = MAX_QUANTITY;
+    private final Map<TicketType, Integer> quantityMap = new EnumMap<>(TicketType.class);
     private Integer salesProceeds; // null allowed: until first purchase
 
     // ===================================================================================
     //                                                                         Constructor
     //                                                                         ===========
     public TicketBooth() {
+        for (TicketType type : TicketType.values()) {
+            quantityMap.put(type, DEFAULT_QUANTITY);
+        }
     }
 
     // ===================================================================================
@@ -90,31 +97,48 @@ public class TicketBooth {
     //
     // 一方で、TicketBoothはentityなので、やはり二つの業務の合わせた名前のメソッドでいいかも。
     // recordSale()よりも逆にprocessSale()みたいに曖昧にしちゃったほうが誤解が少ないかも。
-    public void recordSale(int dayPrice) {
-        if (quantity <= 0) {
-            throw new TicketSoldOutException("Sold out");
-        }
-        addSalesProceeds(dayPrice);
-        --quantity;
+    public void recordSale(TicketType ticketType) {
+        assertTicketTypeRequired(ticketType);
+        assertTicketAvailable(ticketType);
+        addSalesProceeds(ticketType.getDisplayPrice());
+        decreaseQuantity(ticketType);
     }
 
-    private void addSalesProceeds(Integer dayPrice) {
-        if (salesProceeds != null) {
-            salesProceeds += dayPrice;
-        } else {
-            salesProceeds = dayPrice;
+    private void assertTicketTypeRequired(TicketType ticketType) {
+        if (ticketType == null) {
+            throw new IllegalArgumentException("ticketType is required");
         }
+    }
+
+    private void assertTicketAvailable(TicketType ticketType) {
+        if (quantityMap.get(ticketType) <= 0) {
+            throw new TicketSoldOutException("Sold out: ticketType=" + ticketType);
+        }
+    }
+
+    private void addSalesProceeds(int price) {
+        if (salesProceeds != null) {
+            salesProceeds += price;
+        } else {
+            salesProceeds = price;
+        }
+    }
+
+    private void decreaseQuantity(TicketType ticketType) {
+        quantityMap.put(ticketType, quantityMap.get(ticketType) - 1);
     }
 
     // ===================================================================================
     //                                                                            Accessor
     //                                                                            ========
     /**
-     * Get the remaining quantity of tickets in this booth.
+     * Get the remaining quantity of the specified ticket type in this booth.
+     * @param ticketType The type of ticket. (NotNull)
      * @return The remaining ticket quantity (0 or more).
      */
-    public int getQuantity() {
-        return quantity;
+    public int getQuantity(TicketType ticketType) {
+        assertTicketTypeRequired(ticketType);
+        return quantityMap.get(ticketType);
     }
 
     /**

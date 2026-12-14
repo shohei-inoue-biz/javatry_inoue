@@ -56,8 +56,8 @@ public class TicketBoothFacade {
         return boothDomainService.buyPassport(ticketBooth, handedMoney, TicketType.NIGHT_ONLY_TWO_DAY);
     }
 
-    public int getQuantity() {
-        return ticketBooth.getQuantity();
+    public int getQuantity(TicketType ticketType) {
+        return ticketBooth.getQuantity(ticketType);
     }
 
     public Integer getSalesProceeds() {

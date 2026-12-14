@@ -33,7 +33,7 @@ public class TicketBoothDomainService {
         int ticketPrice = ticketType.getDisplayPrice();
         assertHandedMoneyEnough(handedMoney, ticketPrice);
 
-        booth.recordSale(ticketPrice);
+        booth.recordSale(ticketType);
 
         Ticket ticket = new Ticket(ticketType);
         int change = handedMoney - ticketPrice;

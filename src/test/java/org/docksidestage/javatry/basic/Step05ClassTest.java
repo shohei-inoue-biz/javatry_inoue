@@ -51,7 +51,7 @@ public class Step05ClassTest extends PlainTestCase {
     public void test_class_howToUse_basic() {
         TicketBoothFacade booth = new TicketBoothFacade();
         booth.buyOneDayPassport(7400);
-        int sea = booth.getQuantity();
+        int sea = booth.getQuantity(TicketType.ONE_DAY);
         log(sea); // your answer? => 9
     }
     //　チケットの売買処理かな
@@ -90,7 +90,7 @@ public class Step05ClassTest extends PlainTestCase {
         } catch (TicketShortMoneyException continued) {
             log("Failed to buy one-day passport: money=" + handedMoney, continued);
         }
-        return booth.getQuantity();
+        return booth.getQuantity(TicketType.ONE_DAY);
     }
     // エラーは出るが持ち金のチェックの前にデクリメントされるため9が返る
 
@@ -167,7 +167,7 @@ public class Step05ClassTest extends PlainTestCase {
     public void test_class_letsFix_refactor_recycle() {
         TicketBoothFacade booth = new TicketBoothFacade();
         booth.buyOneDayPassport(10000);
-        log(booth.getQuantity(), booth.getSalesProceeds()); // should be same as before-fix
+        log(booth.getQuantity(TicketType.ONE_DAY), booth.getSalesProceeds()); // should be same as before-fix
     }
     // ここでやるんかい笑
 
@@ -430,10 +430,11 @@ public class Step05ClassTest extends PlainTestCase {
         TicketBuyResult nightResult = domainService.buyPassport(booth, 10000, TicketType.NIGHT_ONLY_TWO_DAY);
         assertEquals(2600, nightResult.getChange());
 
-        // 合計売上50400円、残り在庫6枚になること
-        log("After 4 types purchased: salesProceeds=" + booth.getSalesProceeds() + ", quantity=" + booth.getQuantity());
+        // 合計売上50400円、各券種の在庫が9枚ずつになること
         assertEquals(Integer.valueOf(50400), booth.getSalesProceeds());
-        assertEquals(6, booth.getQuantity());
+        for (TicketType ticketType : TicketType.values()) {
+            assertEquals(9, booth.getQuantity(ticketType));
+        }
 
         // 2. 金額の境界値（1円不足）でドメイン例外がスローされること
         assertException(TicketShortMoneyException.class, () -> {
@@ -442,18 +443,19 @@ public class Step05ClassTest extends PlainTestCase {
         assertException(TicketException.class, () -> {
             domainService.buyPassport(booth, 13199, TicketType.TWO_DAY);
         });
-        // 例外発生後も在庫が6枚のままになること
-        assertEquals(6, booth.getQuantity());
+        // 例外発生後も在庫が9枚のままになること
+        assertEquals(9, booth.getQuantity(TicketType.ONE_DAY));
+        assertEquals(9, booth.getQuantity(TicketType.TWO_DAY));
 
-        // 3. 在庫の境界値（残り1枚→0枚→売り切れ）で正しく状態遷移すること
-        for (int i = 0; i < 5; i++) {
+        // 3. 在庫の境界値で正しく状態遷移すること
+        for (int i = 0; i < 8; i++) {
             domainService.buyPassport(booth, 7400, TicketType.ONE_DAY);
         }
-        assertEquals(1, booth.getQuantity()); // 残り在庫が1枚になること
+        assertEquals(1, booth.getQuantity(TicketType.ONE_DAY));
 
         domainService.buyPassport(booth, 7400, TicketType.ONE_DAY);
-        assertEquals(0, booth.getQuantity()); // 残り在庫が0枚になること
-        log("Sold out reached: salesProceeds=" + booth.getSalesProceeds() + ", quantity=" + booth.getQuantity());
+        assertEquals(0, booth.getQuantity(TicketType.ONE_DAY));
+        log("Sold out reached: salesProceeds=" + booth.getSalesProceeds() + ", quantity=" + booth.getQuantity(TicketType.ONE_DAY));
 
         // 在庫0枚で購入しようとすると売り切れ例外になること
         assertException(TicketSoldOutException.class, () -> {
@@ -495,6 +497,32 @@ public class Step05ClassTest extends PlainTestCase {
      * OneDay/TwoDay/...ごとに在庫を分ける仕様に変えてみましょう)
      */
     public void test_class_moreFix_zonedQuantity() {
-        // your confirmation code here
+        TicketBooth booth = new TicketBooth();
+        TicketBoothDomainService domainService = new TicketBoothDomainService();
+
+        // 初期在庫は券種ごとに10枚あること
+        for (TicketType ticketType : TicketType.values()) {
+            assertEquals(10, booth.getQuantity(ticketType));
+        }
+
+        // OneDayを10枚買い切ると、OneDayだけ売り切れになること
+        for (int i = 0; i < 10; i++) {
+            domainService.buyPassport(booth, 7400, TicketType.ONE_DAY);
+        }
+        assertEquals(0, booth.getQuantity(TicketType.ONE_DAY));
+        assertException(TicketSoldOutException.class, () -> {
+            domainService.buyPassport(booth, 7400, TicketType.ONE_DAY);
+        });
+
+        // 他の券種の在庫は減っておらず、まだ買えること
+        assertEquals(10, booth.getQuantity(TicketType.TWO_DAY));
+        assertEquals(10, booth.getQuantity(TicketType.FOUR_DAY));
+        assertEquals(10, booth.getQuantity(TicketType.NIGHT_ONLY_TWO_DAY));
+        domainService.buyPassport(booth, 7400, TicketType.NIGHT_ONLY_TWO_DAY);
+        assertEquals(9, booth.getQuantity(TicketType.NIGHT_ONLY_TWO_DAY));
     }
+    //　そしたら在庫はデフォルト値で１０枚にしておく
+    // 既存のテスト治すのが一番めんどくさい...
+    // ちゃんとエラーになるのはいいことだけど笑
+    // 共通化できること路は共通化していこ
 }
