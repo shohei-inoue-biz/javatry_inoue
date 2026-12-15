@@ -98,6 +98,8 @@ public class TicketBooth {
     // 一方で、TicketBoothはentityなので、やはり二つの業務の合わせた名前のメソッドでいいかも。
     // recordSale()よりも逆にprocessSale()みたいに曖昧にしちゃったほうが誤解が少ないかも。
     public void recordSale(TicketType ticketType) {
+        // #1on1: いいね、流れがメソッド名の順序箇条書きでわかるのでありがたい (2026/12/15)
+        // こういう風に、流れと詳細を分離するやり方、読み手にとっては負荷が少ない。
         assertTicketTypeRequired(ticketType);
         assertTicketAvailable(ticketType);
         addSalesProceeds(ticketType.getDisplayPrice());

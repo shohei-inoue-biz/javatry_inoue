@@ -28,9 +28,12 @@ public enum TicketType {
     // ===================================================================================
     //                                                                          Definition
     //                                                                          ==========
-    // TODO inoue MINの意味が、no check (空振り) を表現するってのをコメント欲しい by jflute (2026/11/25)
+    // done inoue MINの意味が、no check (空振り) を表現するってのをコメント欲しい by jflute (2026/11/25)
     // (もしくは、ちゃんとallDayの開始時間の定義もするとか)
     // alldayの開始時間を定義することにした。（9:00開場）
+    // #1on1: いいね、nightだけが時間帯という概念を持つわけじゃない (2026/12/15)
+    // $ちゃんとやるなら、9とかも定数に
+    // 入園時間帯というenumを作るやり方も。
     /** One-day passport available from 9:00 (price: 7400 yen, valid days: 1). */
     ONE_DAY(7400, 1, LocalTime.of(9, 0)),
 

@@ -69,7 +69,7 @@ public class Step06ObjectOrientedTest extends PlainTestCase {
         }
         --quantity;
         if (salesProceeds != null) {
-                salesProceeds = salesProceeds + oneDayPrice;
+            salesProceeds = salesProceeds + oneDayPrice;
         } else {
             salesProceeds = oneDayPrice;
         }
